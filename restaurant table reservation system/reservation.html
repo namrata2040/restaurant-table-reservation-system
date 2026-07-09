@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fork & Seat</title>
+
+    <link rel="stylesheet" href="reservation.css">
+</head>
+
+<body>
+<header>
+    <nav>
+        <div class="logo">
+            <img src="image\logo.png">
+        </div>
+        <ul>
+            <li><a href="#" class="active">Home</a></li>
+
+            <li><a href="#">About Us</a></li>
+
+            <li><a href="#">Menu</a></li>
+
+            <li><a href="#">Gallery</a></li>
+
+            <li><a href="#">Reviews</a></li>
+
+            <li><a href="#">Contact Us</a></li>
+        </ul>
+        <div class="buttons">
+            <button class="signup" onclick="window.location.href='signup.html'">Sign up</button>
+            <button class="login" onclick="window.location.href='login.html'">Log In</button>
+        </div>
+    </nav>
+</header>
+
+<section class="main">
+    <div class="overlay">
+        <div class="content">
+            <h1>Find And Reserve <br> The Perfect Table <br> <span> Near You </span> </h1>
+            <p>Discover top restaurants and book your table in just a few clicks.</p>
+        </div>
+        <div class="booking">
+            <div class="tabs">
+                <button class="tab active">Fine Dining</button>
+                <button class="tab">Private Events</button>
+            </div>
+            <div class="form">
+                <div class="box">
+                    <label>Location</label>
+                    <select>
+                        <option>New York</option>
+                        <option>California</option>
+                        <option>Chicago</option>
+                    </select>
+                </div>
+                <div class="box">
+                    <label>Items</label>
+                    <select>
+                        <option>Dinner</option>
+                        <option>Lunch</option>
+                        <option>Breakfast</option>
+                    </select>
+                </div>
+                
+                <div class="box">
+                    <label>Reservation Date</label>
+                    <input type="text" placeholder="Select Date">
+                </div>
+                <div class="box">
+                    <label>Guests</label>
+                    <select>
+                        <option>2 Guests</option>
+                        <option>4 Guests</option>
+                        <option>6 Guests</option>
+                    </select>
+                </div>
+                <button class="search">Search Table</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+</body>
+</html>

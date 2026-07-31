@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard | Fork & Seat</title>
+
+
+    <link rel="stylesheet" href="dashboard.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <img src="logo.png" alt="Fork & Seat Logo" id="logo">
+
+            <div class="logo-text">
+
+                <h2>Fork & Seat</h2>
+
+                <p>Reserve Your Table</p>
+
+            </div>
+
+        </div>
+
+        <ul class="menu">
+
+            <li class="active" id="dashboardMenu">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>Dashboard</span>
+
+            </li>
+
+            <li id="restaurantsMenu">
+
+                <i class="fa-solid fa-utensils"></i>
+
+                <span>Restaurants</span>
+
+            </li>
+
+            <li id="reservationMenu">
+
+                <i class="fa-solid fa-calendar-check"></i>
+
+                <span>My Reservations</span>
+
+            </li>
+
+            <li id="favoritesMenu">
+
+                <i class="fa-solid fa-heart"></i>
+
+                <span>Favorites</span>
+
+            </li>
+
+            <li id="profileMenu">
+
+                <i class="fa-solid fa-user"></i>
+
+                <span>Profile</span>
+
+            </li>
+
+            <li id="settingsMenu">
+
+                <i class="fa-solid fa-gear"></i>
+
+                <span>Settings</span>
+
+            </li>
+
+            <li id="logoutMenu">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                <span>Logout</span>
+
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+    <main class="main-content">
+
+
+        <header class="header">
+
+            <div>
+
+                <h1 id="welcomeTitle">
+                    Welcome Back
+                </h1>
+
+                <p id="welcomeText">
+                    Discover amazing restaurants and manage your reservations.
+                </p>
+
+            </div>
+
+            <div class="header-right">
+
+                <button id="notificationBtn" type="button">
+
+                    <i class="fa-regular fa-bell"></i>
+
+                </button>
+
+                <button id="profileBtn" type="button">
+
+                    <i class="fa-solid fa-user-circle"></i>
+
+                    <span>Namrata</span>
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <section class="search-section">
+
+            <h2>
+
+                Find Your Favorite Restaurant
+
+            </h2>
+
+            <form id="searchForm">
+
+                <div class="search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search by restaurant, cuisine or location">
+
+                    <button
+                        type="button"
+                        id="searchBtn">
+
+                        Search
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+        
+
+        <section class="quick-actions">
+
+            <h2>Quick Actions</h2>
+
+            <div class="action-container">
+
+                <div class="action-card" id="bookTableCard">
+
+                    <i class="fa-solid fa-utensils"></i>
+
+                    <h3>Book Table</h3>
+
+                    <p>Reserve your favourite restaurant.</p>
+
+                    <button type="button" id="bookTableBtn">
+                        Book Now
+                    </button>
+
+                </div>
+
+                <div class="action-card" id="reservationCard">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                    <h3>My Reservations</h3>
+
+                    <p>View all your reservations.</p>
+
+                    <button type="button" id="reservationBtn">
+                        View
+                    </button>
+
+                </div>
+
+                <div class="action-card" id="favoriteCard">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <h3>Favorites</h3>
+
+                    <p>Your saved restaurants.</p>
+
+                    <button type="button" id="favoriteBtn">
+                        Open
+                    </button>
+
+                </div>
+
+                <div class="action-card" id="profileCard">
+
+                    <i class="fa-solid fa-user"></i>
+
+                    <h3>My Profile</h3>
+
+                    <p>Manage your account.</p>
+
+                    <button type="button" id="profileOpenBtn">
+                        Profile
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="reservation-section">
+
+            <h2>Your Upcoming Reservation</h2>
+
+            <div class="reservation-box" id="reservationBox">
+
+                <img src="royalSpice.png" class="reservation-img">
+
+                <div class="reservation-details">
+
+                    <span class="status">
+
+                        Confirmed
+
+                    </span>
+
+                    <h3 id="restaurantName">
+
+                        Royal Spice
+
+                    </h3>
+
+                    <p>
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                        New York
+
+                    </p>
+
+                    <p>
+
+                        <i class="fa-solid fa-calendar"></i>
+
+                        25 July 2026
+
+                    </p>
+
+                    <p>
+
+                        <i class="fa-solid fa-clock"></i>
+
+                        7:30 PM
+
+                    </p>
+
+                    <p>
+
+                        <i class="fa-solid fa-users"></i>
+
+                        4 Guests
+
+                    </p>
+
+                    <p>
+
+                        <i class="fa-solid fa-chair"></i>
+
+                        Table No. 08
+
+                    </p>
+
+                    <div class="reservation-buttons">
+
+                        <button
+                            type="button"
+                            id="viewReservation">
+
+                            View Details
+
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelReservation">
+
+                            Cancel
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="restaurants-section">
+
+            <h2>Recommended Restaurants</h2>
+
+            <div class="restaurant-grid">
+
+
+                <div class="restaurant-card" id="restaurant1">
+                    <img src="italianVilla.jpg" class="restaurant-img">
+                    
+                    <div class="restaurant-info">
+
+                        <h3>Italian Villa</h3>
+
+                        <p class="cuisine">Italian Cuisine</p>
+
+                        <p><i class="fa-solid fa-location-dot"></i> California</p>
+
+                        <p><i class="fa-solid fa-star"></i> 4.8 Rating</p>
+
+                        <button
+                            type="button"
+                            id="reserveBtn1">
+
+                            Reserve Now
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="restaurant-card" id="restaurant2">
+                    <img src="chineseRest.jpg" class="restaurant-img">
+                    <div class="restaurant-info">
+
+                        <h3>Golden Dragon</h3>
+
+                        <p class="cuisine">Chinese Cuisine</p>
+
+                        <p><i class="fa-solid fa-location-dot"></i> Chicago</p>
+
+                        <p><i class="fa-solid fa-star"></i> 4.7 Rating</p>
+
+                        <button
+                            type="button"
+                            id="reserveBtn2">
+
+                            Reserve Now
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="restaurant-card" id="restaurant3">
+                    <img src="greenLeaf.jpeg" class="restaurant-img">
+                    <div class="restaurant-info">
+
+                        <h3>The Green Leaf</h3>
+
+                        <p class="cuisine">Healthy Cafe</p>
+
+                        <p><i class="fa-solid fa-location-dot"></i> New York</p>
+
+                        <p><i class="fa-solid fa-star"></i> 4.9 Rating</p>
+
+                        <button
+                            type="button"
+                            id="reserveBtn3">
+
+                            Reserve Now
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="cuisine-section">
+
+            <h2>Explore by Cuisine</h2>
+
+            <div class="cuisine-container">
+
+                <div class="cuisine-card">
+
+                    <i class="fa-solid fa-pizza-slice"></i>
+
+                    <h4>Italian</h4>
+
+                </div>
+
+                <div class="cuisine-card">
+
+                    <i class="fa-solid fa-bowl-rice"></i>
+
+                    <h4>Chinese</h4>
+
+                </div>
+
+                <div class="cuisine-card">
+
+                    <i class="fa-solid fa-burger"></i>
+
+                    <h4>Fast Food</h4>
+
+                </div>
+
+                <div class="cuisine-card">
+
+                    <i class="fa-solid fa-fish"></i>
+
+                    <h4>Sea Food</h4>
+
+                </div>
+
+                <div class="cuisine-card">
+
+                    <i class="fa-solid fa-mug-hot"></i>
+
+                    <h4>Cafe</h4>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+
+            <p>
+
+                © 2026 Fork & Seat. All Rights Reserved.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

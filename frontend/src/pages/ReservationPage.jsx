@@ -193,7 +193,7 @@ const ReservationPage = () => {
                 <button
                   type="button"
                   className="signup"
-                  style={{ cursor: 'default' }}
+                  onClick={() => navigate('/dashboard')}
                 >
                   <i className="fa-solid fa-user" style={{ marginRight: '6px' }}></i>
                   {currentUser.username || currentUser.name}
@@ -203,8 +203,18 @@ const ReservationPage = () => {
                   className="login"
                   onClick={() => navigate('/dashboard')}
                 >
-                  Dashboard
+                  My Bookings
                 </button>
+                {currentUser.role === 'admin' && (
+                  <button
+                    type="button"
+                    className="signup"
+                    style={{ background: '#f6b93b', color: '#000' }}
+                    onClick={() => navigate('/admin')}
+                  >
+                    👑 Admin
+                  </button>
+                )}
               </>
             ) : (
               <>

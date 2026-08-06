@@ -5,6 +5,7 @@
     padding: 0;
     font-family: Georgia, serif;
     position: relative;
+    box-sizing: border-box;
 }
 
 .login-page-body header {
@@ -14,25 +15,30 @@
 }
 
 .login-page-body .logo {
-    width: 450px;
+    width: 320px;
+    max-width: 80vw;
+    height: auto;
 }
 
 .login-page-body .container {
-    width: 420px;
+    width: 90%;
+    max-width: 420px;
     margin: 0 auto;
-    padding-top: 140px;
+    padding-top: 130px;
+    padding-bottom: 40px;
+    box-sizing: border-box;
 }
 
 .login-page-body .container h1 {
     color: white;
-    font-size: 42px;
-    margin-bottom: 30px;
+    font-size: 38px;
+    margin-bottom: 25px;
 }
 
 .login-page-body label {
     display: block;
     color: white;
-    font-size: 18px;
+    font-size: 17px;
     margin-top: 20px;
     margin-bottom: 8px;
 }
@@ -69,6 +75,12 @@
     font-weight: bold;
     cursor: pointer;
     border: none;
+    transition: transform 0.2s ease, background 0.3s ease;
+}
+
+.login-page-body button:hover {
+    transform: translateY(-2px);
+    background: #e0a328;
 }
 
 .login-page-body .container p {
@@ -81,4 +93,26 @@
     color: #f6b93b;
     text-decoration: none;
     font-weight: bold;
+}
+
+/* RESPONSIVE MEDIA QUERIES */
+@media (max-width: 600px) {
+    .login-page-body header {
+        position: relative;
+        top: 0;
+        left: 0;
+        text-align: center;
+        padding-top: 20px;
+    }
+    .login-page-body .logo {
+        width: 240px;
+        margin: 0 auto;
+    }
+    .login-page-body .container {
+        padding-top: 30px;
+    }
+    .login-page-body .container h1 {
+        font-size: 32px;
+        text-align: center;
+    }
 }

@@ -20,6 +20,26 @@ const restaurantSchema = new mongoose.Schema({
     image: {
         type: String,
         required: true
+    },
+    description: {
+        type: String,
+        default: "Experience fine dining with curated dishes and ambiance."
+    },
+    capacity: {
+        type: Number,
+        default: 50
+    },
+    tablesCount: {
+        type: Number,
+        default: 12
+    },
+    phone: {
+        type: String,
+        default: "+1 (555) 234-5678"
+    },
+    openingHours: {
+        type: String,
+        default: "11:00 AM - 11:00 PM"
     }
 });
 

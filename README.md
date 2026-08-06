@@ -27,6 +27,8 @@ A full-stack web application for reserving restaurant tables, managing bookings,
 - **Protected REST API Endpoints**: Protected admin management routes.
 - **Brute-Force & Rate Limiting**: `express-rate-limit` rate limiters on authentication and API routes.
 - **Security HTTP Headers**: `helmet` security header protection.
+- **Resilient MongoDB & Hybrid Fallback Architecture**: Custom string `_id` schema support across models enabling seamless operation with both custom string IDs (e.g. `restaurant1`, `res_demo_101`) and standard Mongo ObjectIDs, preventing Mongoose `Cast to ObjectId failed` errors.
+- **Automatic Data & Admin Seeding**: Automatically seeds default system admin (`admin`) and restaurant data upon MongoDB connection or fallback.
 
 ---
 

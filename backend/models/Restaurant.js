@@ -1,6 +1,10 @@
 const mongoose = require("mongoose");
 
 const restaurantSchema = new mongoose.Schema({
+    _id: {
+        type: String,
+        default: () => "restaurant_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7)
+    },
     name: {
         type: String,
         required: true

@@ -325,3 +325,62 @@
     margin-top: 40px;
     color: #777;
 }
+
+/* RESPONSIVE MEDIA QUERIES FOR USER DASHBOARD */
+@media (max-width: 992px) {
+    .dashboard-page-body .dashboard-container {
+        flex-direction: column;
+    }
+    .dashboard-page-body .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 15px;
+        box-shadow: none;
+        border-bottom: 2px solid #5b1220;
+    }
+    .dashboard-page-body .sidebar ul {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+    }
+    .dashboard-page-body .sidebar li {
+        white-space: nowrap;
+        margin-bottom: 0;
+    }
+    .dashboard-page-body .main-content {
+        padding: 20px;
+    }
+    .dashboard-page-body .action-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .dashboard-page-body .restaurant-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-page-body .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .dashboard-page-body .action-container {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-page-body .restaurant-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-page-body .reservation-box {
+        flex-direction: column;
+    }
+    .dashboard-page-body .reservation-img {
+        width: 100%;
+        height: 180px;
+    }
+    .dashboard-page-body .cuisine-container {
+        flex-wrap: wrap;
+    }
+    .dashboard-page-body .cuisine-card {
+        width: calc(50% - 10px);
+    }
+}

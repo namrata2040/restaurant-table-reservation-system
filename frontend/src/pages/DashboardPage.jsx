@@ -259,6 +259,15 @@ const DashboardPage = () => {
               <i className="fa-solid fa-user"></i>
               <span>Profile</span>
             </li>
+            {currentUser?.role === 'admin' && (
+              <li
+                style={{ background: 'rgba(246, 185, 59, 0.2)', color: '#f6b93b', fontWeight: 'bold' }}
+                onClick={() => navigate('/admin')}
+              >
+                <i className="fa-solid fa-crown"></i>
+                <span>Admin Portal</span>
+              </li>
+            )}
             <li
               className={activeMenu === 'logout' ? 'active' : ''}
               id="logoutMenu"

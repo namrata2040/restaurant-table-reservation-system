@@ -1,0 +1,16 @@
+{
+  "name": "restaurant-table-reservation-system",
+  "version": "1.0.0",
+  "description": "Full-Stack Restaurant Table Reservation System with Customer & Admin Portals",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "backend": "cd backend && npm start",
+    "frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "install-all": "cd backend && npm install && cd ../frontend && npm install"
+  },
+  "keywords": ["restaurant", "table-reservation", "react", "express", "mongodb", "admin-dashboard"],
+  "author": "",
+  "license": "ISC"
+}

@@ -37,6 +37,14 @@ const reservationSchema = new mongoose.Schema({
         type: String,
         default: "Table 08"
     },
+    specialRequests: {
+        type: String,
+        default: ""
+    },
+    priceEstimate: {
+        type: Number,
+        default: 45
+    },
     status: {
         type: String,
         enum: ["Confirmed", "Cancelled", "Completed"],

@@ -31,8 +31,15 @@ const LoginPage = () => {
       if (response.ok) {
         const data = await response.json();
         alert(data.message || 'Login successful!');
+        if (data.token) {
+          localStorage.setItem('authToken', data.token);
+        }
         if (data.user) {
           localStorage.setItem('currentUser', JSON.stringify(data.user));
+          if (data.user.role === 'admin') {
+            navigate('/admin');
+            return;
+          }
         }
         navigate('/dashboard');
       } else {
@@ -48,7 +55,9 @@ const LoginPage = () => {
   return (
     <div className="login-page-body">
       <header>
-        <img src="/logo.png" className="logo" alt="Fork & Seat Logo" />
+        <Link to="/">
+          <img src="/logo.png" className="logo" alt="Fork & Seat Logo" />
+        </Link>
       </header>
 
       <div className="container">
@@ -62,6 +71,7 @@ const LoginPage = () => {
             placeholder="Enter username or email"
             value={usernameOrEmail}
             onChange={(e) => setUsernameOrEmail(e.target.value)}
+            required
           />
 
           <label htmlFor="password">Password</label>
@@ -71,6 +81,7 @@ const LoginPage = () => {
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
           />
 
           <div className="forgot">

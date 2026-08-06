@@ -1,4 +1,7 @@
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../middleware/authMiddleware");
 
 // In-memory fallback database store
 let inMemoryUsers = [
@@ -8,42 +11,63 @@ let inMemoryUsers = [
         name: "Namrata",
         email: "namrata@example.com",
         phone: "9876543210",
-        password: "password123",
+        passwordHash: bcrypt.hashSync("password123", 10),
+        role: "user",
         favorites: ["restaurant1"]
+    },
+    {
+        _id: "admin_demo_1",
+        username: "admin",
+        name: "System Admin",
+        email: "admin@restaurant.com",
+        phone: "9998887770",
+        passwordHash: bcrypt.hashSync("adminpassword", 10),
+        role: "admin",
+        favorites: ["restaurant4"]
     }
 ];
+
+const generateToken = (id, username, role) => {
+    return jwt.sign({ id, username, role }, JWT_SECRET, { expiresIn: "7d" });
+};
 
 // Signup
 const signup = async (req, res) => {
     try {
-        const { username, name, email, phone, password } = req.body;
+        const { username, name, email, phone, password, role } = req.body;
 
         if (!username || !name || !email || !phone || !password) {
             return res.status(400).send("Please fill all required fields");
         }
 
+        const userRole = role === "admin" ? "admin" : "user";
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         try {
             // MongoDB attempt
-            const existingEmail = await User.findOne({ email });
+            const existingEmail = await User.findOne({ email: email.toLowerCase() });
             if (existingEmail) {
                 return res.status(400).send("Email already registered");
             }
 
-            const existingUsername = await User.findOne({ username });
+            const existingUsername = await User.findOne({ username: username.toLowerCase() });
             if (existingUsername) {
                 return res.status(400).send("Username already taken");
             }
 
             const newUser = new User({
-                username,
+                username: username.toLowerCase(),
                 name,
-                email,
+                email: email.toLowerCase(),
                 phone,
-                password,
+                password: hashedPassword,
+                role: userRole,
                 favorites: []
             });
 
             await newUser.save();
+
+            const token = generateToken(newUser._id.toString(), newUser.username, newUser.role);
 
             const userPayload = {
                 id: newUser._id.toString(),
@@ -51,15 +75,16 @@ const signup = async (req, res) => {
                 name: newUser.name,
                 email: newUser.email,
                 phone: newUser.phone,
+                role: newUser.role,
                 favorites: newUser.favorites || []
             };
 
             return res.status(201).json({
                 message: "Signup successful",
+                token,
                 user: userPayload
             });
         } catch (dbErr) {
-            // Fallback to in-memory store if DB is offline
             console.log("Using in-memory store for signup");
             const existingEmail = inMemoryUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
             if (existingEmail) {
@@ -73,24 +98,28 @@ const signup = async (req, res) => {
 
             const newUserObj = {
                 _id: "user_" + Date.now(),
-                username,
+                username: username.toLowerCase(),
                 name,
-                email,
+                email: email.toLowerCase(),
                 phone,
-                password,
+                passwordHash: hashedPassword,
+                role: userRole,
                 favorites: []
             };
 
             inMemoryUsers.push(newUserObj);
+            const token = generateToken(newUserObj._id, newUserObj.username, newUserObj.role);
 
             return res.status(201).json({
                 message: "Signup successful",
+                token,
                 user: {
                     id: newUserObj._id,
                     username: newUserObj.username,
                     name: newUserObj.name,
                     email: newUserObj.email,
                     phone: newUserObj.phone,
+                    role: newUserObj.role,
                     favorites: []
                 }
             });
@@ -105,7 +134,7 @@ const signup = async (req, res) => {
 const login = async (req, res) => {
     try {
         const { username, email, password } = req.body;
-        const identity = username || email;
+        const identity = (username || email || "").toLowerCase().trim();
 
         if (!identity || !password) {
             return res.status(400).send("Please provide username/email and password");
@@ -114,24 +143,29 @@ const login = async (req, res) => {
         try {
             const user = await User.findOne({
                 $or: [
-                    { email: identity.toLowerCase() },
-                    { username: identity.toLowerCase() }
-                ],
-                password
+                    { email: identity },
+                    { username: identity }
+                ]
             });
 
             if (user) {
-                return res.status(200).json({
-                    message: "Login successful",
-                    user: {
-                        id: user._id.toString(),
-                        username: user.username,
-                        name: user.name,
-                        email: user.email,
-                        phone: user.phone,
-                        favorites: user.favorites || []
-                    }
-                });
+                const isMatch = await bcrypt.compare(password, user.password);
+                if (isMatch) {
+                    const token = generateToken(user._id.toString(), user.username, user.role);
+                    return res.status(200).json({
+                        message: "Login successful",
+                        token,
+                        user: {
+                            id: user._id.toString(),
+                            username: user.username,
+                            name: user.name,
+                            email: user.email,
+                            phone: user.phone,
+                            role: user.role || "user",
+                            favorites: user.favorites || []
+                        }
+                    });
+                }
             }
         } catch (dbErr) {
             // Fallback
@@ -139,22 +173,27 @@ const login = async (req, res) => {
 
         // In-memory check
         const userMem = inMemoryUsers.find(u => 
-            (u.email.toLowerCase() === identity.toLowerCase() || u.username.toLowerCase() === identity.toLowerCase()) && 
-            u.password === password
+            u.email.toLowerCase() === identity || u.username.toLowerCase() === identity
         );
 
         if (userMem) {
-            return res.status(200).json({
-                message: "Login successful",
-                user: {
-                    id: userMem._id,
-                    username: userMem.username,
-                    name: userMem.name,
-                    email: userMem.email,
-                    phone: userMem.phone,
-                    favorites: userMem.favorites || []
-                }
-            });
+            const isMatch = bcrypt.compareSync(password, userMem.passwordHash);
+            if (isMatch) {
+                const token = generateToken(userMem._id, userMem.username, userMem.role);
+                return res.status(200).json({
+                    message: "Login successful",
+                    token,
+                    user: {
+                        id: userMem._id,
+                        username: userMem.username,
+                        name: userMem.name,
+                        email: userMem.email,
+                        phone: userMem.phone,
+                        role: userMem.role || "user",
+                        favorites: userMem.favorites || []
+                    }
+                });
+            }
         }
 
         return res.status(401).send("Invalid username/email or password");
@@ -169,14 +208,21 @@ const login = async (req, res) => {
 const updateProfile = async (req, res) => {
     try {
         const { userId } = req.params;
-        const { name, phone, password } = req.body;
+        const { name, phone, password, favorites, role } = req.body;
+
+        let passwordHash = null;
+        if (password) {
+            passwordHash = await bcrypt.hash(password, 10);
+        }
 
         try {
             const user = await User.findById(userId);
             if (user) {
                 if (name) user.name = name;
                 if (phone) user.phone = phone;
-                if (password) user.password = password;
+                if (passwordHash) user.password = passwordHash;
+                if (favorites) user.favorites = favorites;
+                if (role) user.role = role;
                 await user.save();
 
                 return res.status(200).json({
@@ -187,6 +233,7 @@ const updateProfile = async (req, res) => {
                         name: user.name,
                         email: user.email,
                         phone: user.phone,
+                        role: user.role || "user",
                         favorites: user.favorites || []
                     }
                 });
@@ -199,7 +246,9 @@ const updateProfile = async (req, res) => {
         if (userMem) {
             if (name) userMem.name = name;
             if (phone) userMem.phone = phone;
-            if (password) userMem.password = password;
+            if (passwordHash) userMem.passwordHash = passwordHash;
+            if (favorites) userMem.favorites = favorites;
+            if (role) userMem.role = role;
 
             return res.status(200).json({
                 message: "Profile updated successfully",
@@ -209,6 +258,7 @@ const updateProfile = async (req, res) => {
                     name: userMem.name,
                     email: userMem.email,
                     phone: userMem.phone,
+                    role: userMem.role || "user",
                     favorites: userMem.favorites || []
                 }
             });
@@ -222,8 +272,74 @@ const updateProfile = async (req, res) => {
     }
 };
 
+// Get All Users (Admin API)
+const getAllUsers = async (req, res) => {
+    try {
+        try {
+            const users = await User.find().select("-password");
+            if (users && users.length > 0) {
+                return res.status(200).json(users);
+            }
+        } catch (dbErr) {
+            // Fallback
+        }
+
+        const safeUsers = inMemoryUsers.map(({ passwordHash, ...u }) => ({
+            id: u._id,
+            _id: u._id,
+            username: u.username,
+            name: u.name,
+            email: u.email,
+            phone: u.phone,
+            role: u.role || "user",
+            createdAt: u.createdAt || new Date().toISOString()
+        }));
+
+        return res.status(200).json(safeUsers);
+    } catch (error) {
+        console.error("Error fetching all users:", error);
+        res.status(500).send("Error fetching users");
+    }
+};
+
+// Update User Role (Admin API)
+const updateUserRole = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { role } = req.body;
+
+        if (!role || !["user", "admin"].includes(role)) {
+            return res.status(400).send("Invalid role");
+        }
+
+        try {
+            const user = await User.findById(userId);
+            if (user) {
+                user.role = role;
+                await user.save();
+                return res.status(200).json({ message: "User role updated", user });
+            }
+        } catch (dbErr) {
+            // Fallback
+        }
+
+        const userMem = inMemoryUsers.find(u => u._id === userId);
+        if (userMem) {
+            userMem.role = role;
+            return res.status(200).json({ message: "User role updated", user: userMem });
+        }
+
+        return res.status(404).send("User not found");
+    } catch (error) {
+        console.error("Error updating user role:", error);
+        res.status(500).send("Error updating user role");
+    }
+};
+
 module.exports = {
     signup,
     login,
-    updateProfile
+    updateProfile,
+    getAllUsers,
+    updateUserRole
 };

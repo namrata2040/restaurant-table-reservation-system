@@ -548,3 +548,45 @@
     background: #f6b93b;
     color: #5a0f1f;
 }
+
+/* RESPONSIVE MEDIA QUERIES FOR LANDING & RESERVATION PAGE */
+@media (max-width: 992px) {
+    .reservation-page-body nav {
+        height: auto;
+        padding: 15px 0;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .reservation-page-body nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .reservation-page-body nav ul li {
+        margin: 5px 10px;
+    }
+    .reservation-page-body .form-container {
+        flex-direction: column;
+        width: 90%;
+    }
+    .reservation-page-body .input-box {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 10px;
+    }
+}
+
+@media (max-width: 650px) {
+    .reservation-page-body .main .content h1 {
+        font-size: 34px;
+    }
+    .reservation-page-body .logo img {
+        height: 80px;
+    }
+    .menu-grid, .reviews-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .contact-container {
+        flex-direction: column;
+    }
+}

@@ -10,6 +10,7 @@ const SignupPage = () => {
     phone: '',
     password: '',
     confirmPassword: '',
+    role: 'user',
   });
 
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ const SignupPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { username, name, email, phone, password, confirmPassword } = formData;
+    const { username, name, email, phone, password, confirmPassword, role } = formData;
 
     if (!username || !name || !email || !phone || !password || !confirmPassword) {
       alert('Please fill all fields');
@@ -36,7 +37,7 @@ const SignupPage = () => {
       return;
     }
 
-    const user = { username, name, email, phone, password };
+    const user = { username, name, email, phone, password, role };
 
     try {
       const response = await fetch('/users/signup', {
@@ -50,8 +51,15 @@ const SignupPage = () => {
       if (response.ok) {
         const data = await response.json();
         alert(data.message || 'Signup successful!');
+        if (data.token) {
+          localStorage.setItem('authToken', data.token);
+        }
         if (data.user) {
           localStorage.setItem('currentUser', JSON.stringify(data.user));
+          if (data.user.role === 'admin') {
+            navigate('/admin');
+            return;
+          }
         }
         navigate('/login');
       } else {
@@ -67,7 +75,9 @@ const SignupPage = () => {
   return (
     <div className="signup-page-body">
       <header>
-        <img src="/logo.png" className="logo" alt="Fork & Seat Logo" />
+        <Link to="/">
+          <img src="/logo.png" className="logo" alt="Fork & Seat Logo" />
+        </Link>
       </header>
 
       <div className="container">
@@ -81,6 +91,7 @@ const SignupPage = () => {
             placeholder="Choose a username"
             value={formData.username}
             onChange={handleChange}
+            required
           />
 
           <label htmlFor="name">Full Name</label>
@@ -90,6 +101,7 @@ const SignupPage = () => {
             placeholder="Enter your full name"
             value={formData.name}
             onChange={handleChange}
+            required
           />
 
           <label htmlFor="email">Email Address</label>
@@ -99,6 +111,7 @@ const SignupPage = () => {
             placeholder="Enter your email"
             value={formData.email}
             onChange={handleChange}
+            required
           />
 
           <label htmlFor="phone">Phone Number</label>
@@ -108,7 +121,18 @@ const SignupPage = () => {
             placeholder="Enter your phone number"
             value={formData.phone}
             onChange={handleChange}
+            required
           />
+
+          <label htmlFor="role">Account Type</label>
+          <select
+            id="role"
+            value={formData.role}
+            onChange={handleChange}
+          >
+            <option value="user">Customer (Table Reservation)</option>
+            <option value="admin">Restaurant Manager / Admin</option>
+          </select>
 
           <label htmlFor="password">Password</label>
           <input
@@ -117,6 +141,7 @@ const SignupPage = () => {
             placeholder="Enter password"
             value={formData.password}
             onChange={handleChange}
+            required
           />
 
           <label htmlFor="confirmPassword">Confirm Password</label>
@@ -126,6 +151,7 @@ const SignupPage = () => {
             placeholder="Confirm password"
             value={formData.confirmPassword}
             onChange={handleChange}
+            required
           />
 
           <button type="submit">Sign Up</button>

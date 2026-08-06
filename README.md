@@ -151,8 +151,8 @@ You can run MongoDB either **locally on your computer** or via **MongoDB Atlas C
 3. Select your GitHub repository (`restaurant-table-reservation-system`).
 4. Configure service settings:
    - **Environment**: `Node`
-   - **Build Command**: `cd backend && npm install && cd ../frontend && npm install && npm run build`
-   - **Start Command**: `node backend/server.js`
+   - **Build Command**: `npm run build`
+   - **Start Command**: `npm start`
 5. Add **Environment Variables**:
    - `PORT`: `5000`
    - `JWT_SECRET`: `your_random_production_jwt_secret_key`

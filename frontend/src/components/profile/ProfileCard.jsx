@@ -35,19 +35,19 @@ const ProfileCard = ({ currentUser, reservationsCount = 0, favoritesCount = 0, o
         <div className="profile-details-grid">
           <div className="profile-detail-item">
             <label>Username</label>
-            <p>{currentUser?.username || 'namrata2040'}</p>
+            <p>{currentUser?.username || 'N/A'}</p>
           </div>
           <div className="profile-detail-item">
             <label>Full Name</label>
-            <p>{currentUser?.name || 'Namrata'}</p>
+            <p>{currentUser?.name || 'N/A'}</p>
           </div>
           <div className="profile-detail-item">
             <label>Email Address</label>
-            <p>{currentUser?.email || 'namrata@example.com'}</p>
+            <p>{currentUser?.email || 'N/A'}</p>
           </div>
           <div className="profile-detail-item">
             <label>Phone Number</label>
-            <p>{currentUser?.phone || '9876543210'}</p>
+            <p>{currentUser?.phone || 'N/A'}</p>
           </div>
           <div className="profile-detail-item">
             <label>Total Bookings</label>

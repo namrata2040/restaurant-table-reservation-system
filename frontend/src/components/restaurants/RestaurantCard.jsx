@@ -4,7 +4,14 @@ const RestaurantCard = ({ restaurant, isFavorite, onToggleFavorite, onBookNow })
   return (
     <div className="restaurant-card">
       <div className="card-img-wrapper">
-        <img src={restaurant.image} alt={restaurant.name} />
+        <img
+          src={restaurant.image || '/royalSpice.png'}
+          alt={restaurant.name}
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = '/royalSpice.png';
+          }}
+        />
         <button
           type="button"
           className={`fav-toggle-btn ${isFavorite ? 'active' : ''}`}

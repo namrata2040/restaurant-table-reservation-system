@@ -21,7 +21,15 @@ const SpotlightReservation = ({
 
       {reservation ? (
         <div className="reservation-box" id="reservationBox">
-          <img src={reservation.image || "/royalSpice.png"} className="reservation-img" alt="Restaurant" />
+          <img
+            src={reservation.image || "/royalSpice.png"}
+            className="reservation-img"
+            alt="Restaurant"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = "/royalSpice.png";
+            }}
+          />
           <div className="reservation-details">
             <div className="status-badge-row">
               <span className={`status-badge ${reservation.status.toLowerCase()}`}>

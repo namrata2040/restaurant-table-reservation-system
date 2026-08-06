@@ -49,34 +49,29 @@ const DashboardPage = () => {
         console.error(e);
       }
     } else {
-      userObj = {
-        id: 'user_demo_1',
-        username: 'namrata2040',
-        name: 'Namrata',
-        email: 'namrata@example.com',
-        phone: '9876543210',
-        favorites: []
-      };
-      setCurrentUser(userObj);
+      navigate('/login');
+      return;
     }
 
-    // Load Restaurants
-    fetchRestaurants()
-      .then((data) => setRestaurants(data))
-      .catch((err) => console.error('Error loading restaurants:', err));
+    if (userObj && userObj.id) {
+      // Load Restaurants
+      fetchRestaurants()
+        .then((data) => setRestaurants(data))
+        .catch((err) => console.error('Error loading restaurants:', err));
 
-    // Load Reservations
-    const uId = userObj ? userObj.id : 'user_demo_1';
-    fetchUserReservations(uId)
-      .then((data) => setReservations(data))
-      .catch((err) => console.error('Error loading reservations:', err));
-  }, []);
+      // Load Reservations
+      fetchUserReservations(userObj.id)
+        .then((data) => setReservations(Array.isArray(data) ? data : []))
+        .catch((err) => console.error('Error loading reservations:', err));
+    }
+  }, [navigate]);
 
   const handleMenuClick = (menuKey) => {
     setActiveMenu(menuKey);
     setIsMobileMenuOpen(false);
     if (menuKey === 'logout') {
       localStorage.removeItem('currentUser');
+      localStorage.removeItem('authToken');
       alert('Logged out successfully');
       navigate('/login');
     }
@@ -102,9 +97,16 @@ const DashboardPage = () => {
   };
 
   const handleConfirmBooking = async (bookingDetails) => {
+    if (!currentUser) {
+      alert('Please log in to make a reservation.');
+      navigate('/login');
+      return;
+    }
+
     const payload = {
-      userId: currentUser ? currentUser.id : 'user_demo_1',
-      userUsername: currentUser ? currentUser.username : 'namrata2040',
+      userId: currentUser.id,
+      userUsername: currentUser.username,
+      userEmail: currentUser.email || '',
       restaurantName: selectedRestaurant ? selectedRestaurant.name : 'Fork & Seat Restaurant',
       location: selectedRestaurant ? selectedRestaurant.location : 'New York',
       meal: bookingDetails.meal,

@@ -66,9 +66,9 @@ const createReservation = async (req, res) => {
 
         const resTable = tableNo || `Table No. 0${Math.floor(Math.random() * 9) + 1}`;
         const estPrice = Number(guests) * 30;
-        const uId = userId || "user_demo_1";
-        const uName = userUsername || "namrata2040";
-        const uEmail = userEmail || "namrata@example.com";
+        const uId = userId || (req.user ? req.user.id : null) || `guest_${Date.now()}`;
+        const uName = userUsername || (req.user ? req.user.username : "Guest");
+        const uEmail = userEmail || (req.user ? req.user.email : "");
         const resTime = time || "19:00";
 
         if (getIsMongoConnected()) {
@@ -184,19 +184,17 @@ const getUserReservations = async (req, res) => {
                     $or: [{ userId }, { userUsername: userId }]
                 }).sort({ createdAt: -1 });
 
-                if (reservations && reservations.length > 0) {
-                    return res.status(200).json(reservations);
-                }
+                return res.status(200).json(reservations || []);
             } catch (dbErr) {
                 console.error("DB error in getUserReservations:", dbErr.message);
             }
         }
 
         const userRes = inMemoryReservations.filter(r => 
-            r.userId === userId || r.userUsername === userId || userId === "user_demo_1"
+            r.userId === userId || r.userUsername === userId
         );
 
-        return res.status(200).json(userRes.length > 0 ? userRes : inMemoryReservations);
+        return res.status(200).json(userRes);
     } catch (error) {
         console.error("Error fetching user reservations:", error);
         res.status(500).send("Error fetching user reservations");
@@ -243,7 +241,7 @@ const cancelReservation = async (req, res) => {
                         await reservation.save();
 
                         sendReservationEmail({
-                            to: reservation.userEmail || "namrata@example.com",
+                            to: reservation.userEmail || "",
                             type: "CANCELLATION",
                             reservation
                         });
@@ -261,7 +259,7 @@ const cancelReservation = async (req, res) => {
             memRes.status = "Cancelled";
 
             sendReservationEmail({
-                to: memRes.userEmail || "namrata@example.com",
+                to: memRes.userEmail || "",
                 type: "CANCELLATION",
                 reservation: memRes
             });
@@ -269,11 +267,7 @@ const cancelReservation = async (req, res) => {
             return res.status(200).json({ message: "Reservation cancelled", reservation: memRes });
         }
 
-        // Search any reservation if id didn't strictly match string
-        if (inMemoryReservations.length > 0) {
-            inMemoryReservations[0].status = "Cancelled";
-            return res.status(200).json({ message: "Reservation cancelled", reservation: inMemoryReservations[0] });
-        }
+        return res.status(404).send("Reservation not found");
 
         return res.status(404).send("Reservation not found");
     } catch (error) {

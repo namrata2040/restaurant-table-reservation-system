@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { fetchRestaurants } from '../services/api';
 import '../styles/reservation.css';
 
 const ReservationPage = () => {
@@ -9,6 +10,7 @@ const ReservationPage = () => {
   const [date, setDate] = useState('');
   const [guests, setGuests] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+  const [restaurants, setRestaurants] = useState([]);
 
   // Menu Category Filter
   const [menuFilter, setMenuFilter] = useState('All');
@@ -31,7 +33,33 @@ const ReservationPage = () => {
         console.error(err);
       }
     }
+
+    // Load the SAME restaurant list used by the user/admin dashboards so the
+    // homepage always matches the rest of the app.
+    fetchRestaurants()
+      .then((data) => setRestaurants(Array.isArray(data) ? data : []))
+      .catch((err) => console.error('Error loading restaurants:', err));
   }, []);
+
+  // Unique locations derived from the actual restaurant data
+  const locations = Array.from(
+    new Set(restaurants.map((r) => (r.location || '').trim()).filter(Boolean))
+  );
+
+  // Menu tabs derived from the actual restaurant cuisines
+  const menuTabs = ['All'].concat(
+    Array.from(
+      new Set(
+        restaurants
+          .map((r) => (r.cuisine || '').trim())
+          .filter((c) => c && c.toLowerCase() !== 'all')
+      )
+    )
+  );
+
+  const filteredMenuItems = menuFilter === 'All'
+    ? restaurants
+    : restaurants.filter((item) => (item.cuisine || '').toLowerCase().includes(menuFilter.toLowerCase()));
 
   const scrollToSection = (sectionId, navName) => {
     setActiveNav(navName);
@@ -49,11 +77,16 @@ const ReservationPage = () => {
       return;
     }
 
+    // Pick the actual restaurant matching the selected location (from the API data)
+    const matchedRestaurant =
+      restaurants.find((r) => (r.location || '').toLowerCase() === location.toLowerCase()) ||
+      restaurants[0] || { name: 'Royal Spice', location: 'New York' };
+
     const reservationPayload = {
       userId: currentUser ? currentUser.id : 'user_demo_1',
       userUsername: currentUser ? currentUser.username : 'namrata2040',
-      restaurantName: location === 'New York' ? 'Royal Spice' : location === 'California' ? 'Italian Villa' : 'Golden Dragon',
-      location,
+      restaurantName: matchedRestaurant.name,
+      location: matchedRestaurant.location || location,
       meal,
       date,
       time: '7:30 PM',
@@ -97,61 +130,6 @@ const ReservationPage = () => {
     setContactEmail('');
     setContactMessage('');
   };
-
-  const menuItems = [
-    {
-      id: 1,
-      name: 'Truffle Mushroom Pasta',
-      category: 'Main Course',
-      price: '$24.99',
-      image: '/italianVilla.jpg',
-      description: 'Handmade tagliatelle with black truffle cream, wild mushrooms, and shaved parmesan.',
-    },
-    {
-      id: 2,
-      name: 'Peking Duck & Dim Sum',
-      category: 'Main Course',
-      price: '$32.50',
-      image: '/chineseRest.jpg',
-      description: 'Crispy roasted duck served with steamed buns, hoisin sauce, and handmade dumplings.',
-    },
-    {
-      id: 3,
-      name: 'Royal Chicken Biryani',
-      category: 'Main Course',
-      price: '$26.00',
-      image: '/royalSpice.png',
-      description: 'Aromatic basmati rice cooked with tender spiced chicken, saffron, and mint.',
-    },
-    {
-      id: 4,
-      name: 'Organic Power Bowl',
-      category: 'Appetizers',
-      price: '$18.99',
-      image: '/greenLeaf.jpeg',
-      description: 'Fresh avocado, quinoa, roasted sweet potatoes, kale, and lemon tahini dressing.',
-    },
-    {
-      id: 5,
-      name: 'Artisan Wood-Fired Pizza',
-      category: 'Main Course',
-      price: '$22.00',
-      image: '/italianVilla.jpg',
-      description: 'San Marzano tomatoes, fresh mozzarella di bufala, basil, and extra virgin olive oil.',
-    },
-    {
-      id: 6,
-      name: 'Classic Espresso Tiramisu',
-      category: 'Desserts',
-      price: '$12.50',
-      image: '/chineseRest.jpg',
-      description: 'Traditional Italian espresso-soaked ladyfingers with rich mascarpone cream.',
-    },
-  ];
-
-  const filteredMenuItems = menuFilter === 'All' 
-    ? menuItems 
-    : menuItems.filter(item => item.category === menuFilter);
 
   const navItems = [
     { name: 'Home', section: 'home' },
@@ -273,9 +251,9 @@ const ReservationPage = () => {
                     onChange={(e) => setLocation(e.target.value)}
                   >
                     <option value="">Select Location</option>
-                    <option value="New York">New York</option>
-                    <option value="California">California</option>
-                    <option value="Chicago">Chicago</option>
+                    {locations.map((loc) => (
+                      <option key={loc} value={loc}>{loc}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -375,13 +353,13 @@ const ReservationPage = () => {
 
       {/* MENU SECTION (#menu) */}
       <section className="menu-section" id="menu">
-        <h2 className="section-title">Signature Food Menu</h2>
+        <h2 className="section-title">Our Partner Restaurants</h2>
         <p className="section-subtitle">
-          Sample popular dishes served at our premier partner restaurants
+          The same top-rated venues you can browse and book in your dashboard
         </p>
 
         <div className="menu-tabs">
-          {['All', 'Appetizers', 'Main Course', 'Desserts'].map((cat) => (
+          {menuTabs.map((cat) => (
             <button
               key={cat}
               type="button"
@@ -393,29 +371,39 @@ const ReservationPage = () => {
           ))}
         </div>
 
-        <div className="menu-grid">
-          {filteredMenuItems.map((item) => (
-            <div className="menu-card" key={item.id}>
-              <img src={item.image} alt={item.name} />
-              <div className="menu-card-info">
-                <div className="menu-card-header">
-                  <h3>{item.name}</h3>
-                  <span className="menu-price">{item.price}</span>
+        {filteredMenuItems.length > 0 ? (
+          <div className="menu-grid">
+            {filteredMenuItems.map((item) => (
+              <div className="menu-card" key={item._id || item.name}>
+                <img src={item.image} alt={item.name} />
+                <div className="menu-card-info">
+                  <div className="menu-card-header">
+                    <h3>{item.name}</h3>
+                    <span className="menu-price">★ {item.rating || '4.5'}</span>
+                  </div>
+                  <p className="menu-cuisine-tag">{item.cuisine} • {item.location}</p>
+                  <p>{item.description}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocation(item.location || '');
+                      setMeal('Dinner');
+                      scrollToSection('home', 'Home');
+                    }}
+                  >
+                    Book Table at {item.name}
+                  </button>
                 </div>
-                <p>{item.description}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMeal('Dinner');
-                    scrollToSection('home', 'Home');
-                  }}
-                >
-                  Book Table for Dish
-                </button>
               </div>
+            ))}
+          </div>
+        ) : (
+          <div className="menu-grid">
+            <div className="menu-card" style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center' }}>
+              <p>No restaurants matched this cuisine filter yet.</p>
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* REVIEWS SECTION (#reviews) */}

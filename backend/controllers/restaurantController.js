@@ -1,4 +1,5 @@
 const Restaurant = require("../models/Restaurant");
+const { getIsMongoConnected } = require("../config/db");
 
 let defaultRestaurants = [
     {
@@ -52,24 +53,52 @@ let defaultRestaurants = [
         tablesCount: 25,
         phone: "+1 (555) 920-1823",
         openingHours: "01:00 PM - 11:30 PM"
+    },
+    {
+        _id: "restaurant5",
+        name: "Tokyo Sushi Bar",
+        cuisine: "Japanese Cuisine",
+        location: "San Francisco",
+        rating: 4.8,
+        image: "/sushiBar.jpg",
+        description: "Fresh sashimi grade seafood, omakase sushi experiences, and traditional sake pairing.",
+        capacity: 50,
+        tablesCount: 12,
+        phone: "+1 (555) 438-1920",
+        openingHours: "12:30 PM - 10:00 PM"
+    },
+    {
+        _id: "restaurant6",
+        name: "El Mariachi Mexican Grill",
+        cuisine: "Mexican Cuisine",
+        location: "Texas",
+        rating: 4.6,
+        image: "/mexicanGrill.jpg",
+        description: "Vibrant street tacos, sizzling fajitas, homemade guacamole, and handcrafted margaritas.",
+        capacity: 75,
+        tablesCount: 18,
+        phone: "+1 (555) 831-0492",
+        openingHours: "11:00 AM - 11:00 PM"
     }
 ];
 
 const getRestaurants = async (req, res) => {
     try {
-        try {
-            const count = await Restaurant.countDocuments();
-            if (count === 0) {
-                await Restaurant.insertMany(defaultRestaurants);
+        if (getIsMongoConnected()) {
+            try {
+                const count = await Restaurant.countDocuments();
+                if (count < defaultRestaurants.length) {
+                    await Restaurant.deleteMany({});
+                    await Restaurant.insertMany(defaultRestaurants);
+                }
+                const restaurants = await Restaurant.find();
+                if (restaurants && restaurants.length > 0) {
+                    return res.status(200).json(restaurants);
+                }
+            } catch (dbErr) {
+                console.error("DB query error in getRestaurants:", dbErr.message);
             }
-            const restaurants = await Restaurant.find();
-            if (restaurants && restaurants.length > 0) {
-                return res.status(200).json(restaurants);
-            }
-        } catch (dbErr) {
-            // Fallback
         }
-
         return res.status(200).json(defaultRestaurants);
     } catch (error) {
         console.error("Error fetching restaurants:", error);
@@ -80,7 +109,7 @@ const getRestaurants = async (req, res) => {
 const addRestaurant = async (req, res) => {
     try {
         const { name, cuisine, location, rating, image, description, capacity, tablesCount, phone, openingHours } = req.body;
-
+        
         if (!name || !cuisine || !location) {
             return res.status(400).send("Name, cuisine, and location are required");
         }
@@ -91,28 +120,26 @@ const addRestaurant = async (req, res) => {
             location,
             rating: Number(rating) || 4.5,
             image: image || "/royalSpice.png",
-            description: description || "Fine dining experience.",
+            description: description || "",
             capacity: Number(capacity) || 50,
             tablesCount: Number(tablesCount) || 12,
-            phone: phone || "+1 (555) 000-0000",
+            phone: phone || "",
             openingHours: openingHours || "11:00 AM - 11:00 PM"
         };
 
-        try {
-            const newRest = new Restaurant(newRestObj);
-            await newRest.save();
-            return res.status(201).json({ message: "Restaurant added successfully", restaurant: newRest });
-        } catch (dbErr) {
-            // Fallback
+        if (getIsMongoConnected()) {
+            try {
+                const created = await Restaurant.create(newRestObj);
+                return res.status(201).json({ message: "Restaurant added", restaurant: created });
+            } catch (dbErr) {
+                console.error("DB error in addRestaurant:", dbErr.message);
+            }
         }
 
-        const memRest = {
-            _id: "restaurant_" + Date.now(),
-            ...newRestObj
-        };
+        const memRest = { ...newRestObj, _id: "restaurant_" + Date.now() };
         defaultRestaurants.push(memRest);
+        return res.status(201).json({ message: "Restaurant added", restaurant: memRest });
 
-        return res.status(201).json({ message: "Restaurant added successfully", restaurant: memRest });
     } catch (error) {
         console.error("Error adding restaurant:", error);
         res.status(500).send("Error adding restaurant");
@@ -124,19 +151,21 @@ const updateRestaurant = async (req, res) => {
         const { id } = req.params;
         const updateData = req.body;
 
-        try {
-            const updated = await Restaurant.findByIdAndUpdate(id, updateData, { new: true });
-            if (updated) {
-                return res.status(200).json({ message: "Restaurant updated", restaurant: updated });
+        if (getIsMongoConnected()) {
+            try {
+                const updated = await Restaurant.findByIdAndUpdate(id, updateData, { new: true });
+                if (updated) {
+                    return res.status(200).json({ message: "Restaurant updated", restaurant: updated });
+                }
+            } catch (dbErr) {
+                console.error("DB error in updateRestaurant:", dbErr.message);
             }
-        } catch (dbErr) {
-            // Fallback
         }
 
-        const index = defaultRestaurants.findIndex(r => r._id === id);
-        if (index !== -1) {
-            defaultRestaurants[index] = { ...defaultRestaurants[index], ...updateData };
-            return res.status(200).json({ message: "Restaurant updated", restaurant: defaultRestaurants[index] });
+        const idx = defaultRestaurants.findIndex(r => r._id === id);
+        if (idx !== -1) {
+            defaultRestaurants[idx] = { ...defaultRestaurants[idx], ...updateData };
+            return res.status(200).json({ message: "Restaurant updated", restaurant: defaultRestaurants[idx] });
         }
 
         return res.status(404).send("Restaurant not found");
@@ -150,22 +179,17 @@ const deleteRestaurant = async (req, res) => {
     try {
         const { id } = req.params;
 
-        try {
-            const deleted = await Restaurant.findByIdAndDelete(id);
-            if (deleted) {
+        if (getIsMongoConnected()) {
+            try {
+                await Restaurant.findByIdAndDelete(id);
                 return res.status(200).json({ message: "Restaurant deleted" });
+            } catch (dbErr) {
+                console.error("DB error in deleteRestaurant:", dbErr.message);
             }
-        } catch (dbErr) {
-            // Fallback
         }
 
-        const initLength = defaultRestaurants.length;
         defaultRestaurants = defaultRestaurants.filter(r => r._id !== id);
-        if (defaultRestaurants.length < initLength) {
-            return res.status(200).json({ message: "Restaurant deleted" });
-        }
-
-        return res.status(404).send("Restaurant not found");
+        return res.status(200).json({ message: "Restaurant deleted" });
     } catch (error) {
         console.error("Error deleting restaurant:", error);
         res.status(500).send("Error deleting restaurant");

@@ -124,15 +124,6 @@ const SignupPage = () => {
             required
           />
 
-          <label htmlFor="role">Account Type</label>
-          <select
-            id="role"
-            value={formData.role}
-            onChange={handleChange}
-          >
-            <option value="user">Customer (Table Reservation)</option>
-            <option value="admin">Restaurant Manager / Admin</option>
-          </select>
 
           <label htmlFor="password">Password</label>
           <input

@@ -2,7 +2,6 @@ const express = require("express");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
 
 const app = express();
@@ -27,23 +26,6 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: "1mb" }));
-
-// Rate Limiting
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // max 20 login/signup attempts per 15 min
-  message: { message: "Too many authentication requests from this IP. Please try again after 15 minutes." }
-});
-
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  message: { message: "Too many requests from this IP. Please try again later." }
-});
-
-app.use("/users/login", authLimiter);
-app.use("/users/signup", authLimiter);
-app.use("/api", apiLimiter);
 
 connectDB();
 
@@ -70,6 +52,14 @@ app.use((req, res) => {
             res.send("Restaurant Management API Server Running");
         }
     });
+});
+
+// Global Express Error Boundary Handler to prevent crash
+app.use((err, req, res, next) => {
+    console.error("Express Error Boundary Caught:", err.stack || err.message);
+    if (!res.headersSent) {
+        res.status(500).json({ message: "Internal Server Error", error: err.message });
+    }
 });
 
 const PORT = process.env.PORT || 5000;

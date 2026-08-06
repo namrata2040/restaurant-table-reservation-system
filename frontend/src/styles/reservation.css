@@ -343,6 +343,14 @@
     margin-bottom: 15px;
 }
 
+.menu-cuisine-tag {
+    color: #5a0f1f !important;
+    font-weight: bold;
+    font-size: 13px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
 .menu-card button {
     width: 100%;
     padding: 10px;

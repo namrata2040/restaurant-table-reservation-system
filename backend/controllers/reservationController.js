@@ -1,48 +1,9 @@
 const Reservation = require("../models/Reservation");
 const { getIsMongoConnected } = require("../config/db");
-
-// Simple email logger simulation
-const sendReservationEmail = ({ to, type, reservation }) => {
-    console.log(`[EMAIL SIMULATION] Sent ${type} email to: ${to} for Reservation ID: ${reservation._id || reservation.id}`);
-};
+const { sendReservationEmail } = require("../services/emailService");
 
 // In-memory fallback database store for reservations
-let inMemoryReservations = [
-    {
-        _id: "res_demo_101",
-        userId: "user_demo_1",
-        userUsername: "namrata2040",
-        userEmail: "namrata@example.com",
-        restaurantName: "Royal Spice",
-        location: "New York",
-        meal: "Dinner",
-        date: "2026-08-15",
-        time: "19:30",
-        guests: 4,
-        tableNo: "Table No. 04",
-        specialRequests: "Window seat preferred",
-        priceEstimate: 120,
-        status: "Confirmed",
-        createdAt: new Date().toISOString()
-    },
-    {
-        _id: "res_demo_102",
-        userId: "user_demo_1",
-        userUsername: "namrata2040",
-        userEmail: "namrata@example.com",
-        restaurantName: "Italian Villa",
-        location: "California",
-        meal: "Lunch",
-        date: "2026-07-20",
-        time: "13:00",
-        guests: 2,
-        tableNo: "Table No. 02",
-        specialRequests: "",
-        priceEstimate: 60,
-        status: "Completed",
-        createdAt: new Date().toISOString()
-    }
-];
+let inMemoryReservations = [];
 
 const createReservation = async (req, res) => {
     try {
@@ -66,9 +27,10 @@ const createReservation = async (req, res) => {
 
         const resTable = tableNo || `Table No. 0${Math.floor(Math.random() * 9) + 1}`;
         const estPrice = Number(guests) * 30;
-        const uId = userId || (req.user ? req.user.id : null) || `guest_${Date.now()}`;
-        const uName = userUsername || (req.user ? req.user.username : "Guest");
-        const uEmail = userEmail || (req.user ? req.user.email : "");
+        // Force reservation identity to authenticated JWT user if available for strict isolation
+        const uId = (req.user ? req.user.id : null) || userId || `guest_${Date.now()}`;
+        const uName = (req.user ? req.user.username : null) || userUsername || "Guest";
+        const uEmail = (req.user ? req.user.email : null) || userEmail || "";
         const resTime = time || "19:00";
 
         if (getIsMongoConnected()) {
@@ -106,9 +68,15 @@ const createReservation = async (req, res) => {
                 await newRes.save();
 
                 sendReservationEmail({
-                    to: uEmail,
-                    type: "CONFIRMATION",
-                    reservation: newRes
+                    toEmail: uEmail,
+                    userName: uName,
+                    restaurantName,
+                    date,
+                    time: resTime,
+                    guests: Number(guests),
+                    tableNo: resTable,
+                    reservationId: newRes._id.toString(),
+                    type: "CONFIRMATION"
                 });
 
                 // Also sync to in-memory backup
@@ -158,9 +126,15 @@ const createReservation = async (req, res) => {
         inMemoryReservations.unshift(memResObj);
 
         sendReservationEmail({
-            to: uEmail,
-            type: "CONFIRMATION",
-            reservation: memResObj
+            toEmail: uEmail,
+            userName: uName,
+            restaurantName,
+            date,
+            time: resTime,
+            guests: Number(guests),
+            tableNo: resTable,
+            reservationId: memResObj._id,
+            type: "CONFIRMATION"
         });
 
         return res.status(201).json({
@@ -177,6 +151,11 @@ const createReservation = async (req, res) => {
 const getUserReservations = async (req, res) => {
     try {
         const { userId } = req.params;
+
+        // User Data Isolation Check: Non-admins can only view their own reservations
+        if (req.user && req.user.role !== "admin" && req.user.id !== userId && req.user.username !== userId) {
+            return res.status(403).json({ message: "Access Denied. You can only view your own reservations." });
+        }
 
         if (getIsMongoConnected()) {
             try {
@@ -234,20 +213,41 @@ const cancelReservation = async (req, res) => {
 
         if (getIsMongoConnected()) {
             try {
+                let reservation = null;
                 if (id.match(/^[0-9a-fA-F]{24}$/)) {
-                    const reservation = await Reservation.findById(id);
-                    if (reservation) {
-                        reservation.status = "Cancelled";
-                        await reservation.save();
+                    reservation = await Reservation.findById(id);
+                } else {
+                    reservation = await Reservation.findOne({ _id: id });
+                }
 
-                        sendReservationEmail({
-                            to: reservation.userEmail || "",
-                            type: "CANCELLATION",
-                            reservation
-                        });
-
-                        return res.status(200).json({ message: "Reservation cancelled", reservation });
+                if (reservation) {
+                    // User Data Isolation Check: Diners can only cancel their own reservations
+                    if (req.user && req.user.role !== "admin" && req.user.id !== reservation.userId && req.user.username !== reservation.userUsername) {
+                        return res.status(403).json({ message: "Access Denied. You can only cancel your own reservations." });
                     }
+
+                    reservation.status = "Cancelled";
+                    await reservation.save();
+
+                    sendReservationEmail({
+                        toEmail: reservation.userEmail || "",
+                        userName: reservation.userUsername || "Valued Guest",
+                        restaurantName: reservation.restaurantName,
+                        date: reservation.date,
+                        time: reservation.time,
+                        guests: reservation.guests,
+                        tableNo: reservation.tableNo,
+                        reservationId: reservation._id.toString(),
+                        type: "CANCELLATION"
+                    });
+
+                    // Synchronize in-memory backup
+                    const memIdx = inMemoryReservations.findIndex(r => r._id === id || r.id === id);
+                    if (memIdx !== -1) {
+                        inMemoryReservations[memIdx].status = "Cancelled";
+                    }
+
+                    return res.status(200).json({ message: "Reservation cancelled", reservation });
                 }
             } catch (dbErr) {
                 console.error("DB error in cancelReservation:", dbErr.message);
@@ -256,18 +256,27 @@ const cancelReservation = async (req, res) => {
 
         const memRes = inMemoryReservations.find(r => r._id === id || r.id === id);
         if (memRes) {
+            // User Data Isolation Check: Diners can only cancel their own reservations
+            if (req.user && req.user.role !== "admin" && req.user.id !== memRes.userId && req.user.username !== memRes.userUsername) {
+                return res.status(403).json({ message: "Access Denied. You can only cancel your own reservations." });
+            }
+
             memRes.status = "Cancelled";
 
             sendReservationEmail({
-                to: memRes.userEmail || "",
-                type: "CANCELLATION",
-                reservation: memRes
+                toEmail: memRes.userEmail || "",
+                userName: memRes.userUsername || "Valued Guest",
+                restaurantName: memRes.restaurantName,
+                date: memRes.date,
+                time: memRes.time,
+                guests: memRes.guests,
+                tableNo: memRes.tableNo,
+                reservationId: (memRes._id || memRes.id).toString(),
+                type: "CANCELLATION"
             });
 
             return res.status(200).json({ message: "Reservation cancelled", reservation: memRes });
         }
-
-        return res.status(404).send("Reservation not found");
 
         return res.status(404).send("Reservation not found");
     } catch (error) {
@@ -285,11 +294,19 @@ const updateReservationStatus = async (req, res) => {
 
         if (getIsMongoConnected()) {
             try {
+                let updated = null;
                 if (id.match(/^[0-9a-fA-F]{24}$/)) {
-                    const updated = await Reservation.findByIdAndUpdate(id, { status }, { new: true });
-                    if (updated) {
-                        return res.status(200).json({ message: "Status updated", reservation: updated });
+                    updated = await Reservation.findByIdAndUpdate(id, { status }, { new: true });
+                } else {
+                    updated = await Reservation.findOneAndUpdate({ _id: id }, { status }, { new: true });
+                }
+
+                if (updated) {
+                    const memIdx = inMemoryReservations.findIndex(r => r._id === id || r.id === id);
+                    if (memIdx !== -1) {
+                        inMemoryReservations[memIdx].status = status;
                     }
+                    return res.status(200).json({ message: "Status updated", reservation: updated });
                 }
             } catch (dbErr) {
                 console.error("DB error in updateReservationStatus:", dbErr.message);
@@ -317,7 +334,8 @@ const deleteReservation = async (req, res) => {
             try {
                 if (id.match(/^[0-9a-fA-F]{24}$/)) {
                     await Reservation.findByIdAndDelete(id);
-                    return res.status(200).json({ message: "Reservation deleted" });
+                } else {
+                    await Reservation.deleteOne({ _id: id });
                 }
             } catch (dbErr) {
                 console.error("DB error in deleteReservation:", dbErr.message);

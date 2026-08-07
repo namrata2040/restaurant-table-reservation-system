@@ -74,83 +74,124 @@ const SignupPage = () => {
 
   return (
     <div className="signup-page-body">
-      <header>
-        <Link to="/">
-          <img src="/logo.png" className="logo" alt="Fork & Seat Logo" />
-        </Link>
+      {/* HEADER NAV */}
+      <header className="glass-header">
+        <div className="header-nav">
+          <Link to="/" className="logo">
+            <img src="/logo.png" alt="Fork & Seat Logo" />
+            <span className="logo-text">Fork & Seat</span>
+          </Link>
+          <Link to="/" className="btn-back-home">
+            <i className="fa-solid fa-house"></i> Home
+          </Link>
+        </div>
       </header>
 
-      <div className="container">
-        <h1>Create Account</h1>
+      {/* SIGNUP CONTAINER */}
+      <div className="signup-wrapper">
+        <div className="signup-card glass-card">
+          <div className="card-header-icon">
+            <i className="fa-solid fa-user-plus"></i>
+          </div>
+          <h1>Create Account</h1>
+          <p className="card-subtitle">Join Fork & Seat to book tables instantly</p>
 
-        <form id="signupForm" onSubmit={handleSubmit}>
-          <label htmlFor="username">Username</label>
-          <input
-            type="text"
-            id="username"
-            placeholder="Choose a username"
-            value={formData.username}
-            onChange={handleChange}
-            required
-          />
+          <form id="signupForm" onSubmit={handleSubmit}>
+            <div className="form-grid">
+              <div className="input-field-group">
+                <label htmlFor="username">
+                  <i className="fa-solid fa-at"></i> Username
+                </label>
+                <input
+                  type="text"
+                  id="username"
+                  placeholder="Choose username"
+                  value={formData.username}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <label htmlFor="name">Full Name</label>
-          <input
-            type="text"
-            id="name"
-            placeholder="Enter your full name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+              <div className="input-field-group">
+                <label htmlFor="name">
+                  <i className="fa-solid fa-user"></i> Full Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  placeholder="Enter full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <label htmlFor="email">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="Enter your email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
+              <div className="input-field-group">
+                <label htmlFor="email">
+                  <i className="fa-solid fa-envelope"></i> Email Address
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="name@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <label htmlFor="phone">Phone Number</label>
-          <input
-            type="tel"
-            id="phone"
-            placeholder="Enter your phone number"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-          />
+              <div className="input-field-group">
+                <label htmlFor="phone">
+                  <i className="fa-solid fa-phone"></i> Phone Number
+                </label>
+                <input
+                  type="tel"
+                  id="phone"
+                  placeholder="Enter phone number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
+              <div className="input-field-group">
+                <label htmlFor="password">
+                  <i className="fa-solid fa-key"></i> Password
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Create password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-          <label htmlFor="password">Password</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Enter password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
+              <div className="input-field-group">
+                <label htmlFor="confirmPassword">
+                  <i className="fa-solid fa-shield-halved"></i> Confirm Password
+                </label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  placeholder="Confirm password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
 
-          <label htmlFor="confirmPassword">Confirm Password</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            placeholder="Confirm password"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            required
-          />
+            <button type="submit" className="btn-auth-submit">
+              <i className="fa-solid fa-user-check"></i> Sign Up
+            </button>
+          </form>
 
-          <button type="submit">Sign Up</button>
-        </form>
-
-        <p>
-          Already have an account? <Link to="/login">Log In</Link>
-        </p>
+          <p className="auth-footer-text">
+            Already have an account? <Link to="/login">Log In</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

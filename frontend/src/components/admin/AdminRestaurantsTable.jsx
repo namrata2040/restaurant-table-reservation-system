@@ -29,7 +29,15 @@ const AdminRestaurantsTable = ({ restaurants = [], onOpenAddModal, onOpenEditMod
               restaurants.map((rest) => (
                 <tr key={rest._id}>
                   <td>
-                    <img src={rest.image} alt={rest.name} className="table-thumb" />
+                    <img
+                      src={rest.image || '/royalSpice.png'}
+                      alt={rest.name}
+                      className="table-thumb"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = '/royalSpice.png';
+                      }}
+                    />
                   </td>
                   <td><strong>{rest.name}</strong></td>
                   <td><span className="cuisine-pill">{rest.cuisine}</span></td>

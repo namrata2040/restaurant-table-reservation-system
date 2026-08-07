@@ -288,6 +288,14 @@ const updateProfile = async (req, res) => {
         const { userId } = req.params;
         const { name, phone, password, favorites, role } = req.body;
 
+        // User Data Isolation Check: Non-admins can only update their own profile
+        if (req.user && req.user.role !== "admin" && req.user.id !== userId && req.user.username !== userId) {
+            return res.status(403).send("Access Denied. You can only update your own profile.");
+        }
+
+        // Only system administrators can alter user roles
+        const canUpdateRole = req.user && req.user.role === "admin";
+
         let passwordHash = null;
         if (password) {
             passwordHash = await bcrypt.hash(password, 10);
@@ -301,7 +309,7 @@ const updateProfile = async (req, res) => {
                     if (phone) user.phone = phone;
                     if (passwordHash) user.password = passwordHash;
                     if (favorites) user.favorites = favorites;
-                    if (role) user.role = role;
+                    if (canUpdateRole && role) user.role = role;
                     await user.save();
 
                     return res.status(200).json({
@@ -328,7 +336,7 @@ const updateProfile = async (req, res) => {
             if (phone) userMem.phone = phone;
             if (passwordHash) userMem.passwordHash = passwordHash;
             if (favorites) userMem.favorites = favorites;
-            if (role) userMem.role = role;
+            if (canUpdateRole && role) userMem.role = role;
 
             return res.status(200).json({
                 message: "Profile updated successfully",

@@ -12,6 +12,8 @@ const ReservationPage = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [restaurants, setRestaurants] = useState([]);
 
+  const [selectedVenue, setSelectedVenue] = useState(null);
+
   // Menu Category Filter
   const [menuFilter, setMenuFilter] = useState('All');
 
@@ -75,6 +77,7 @@ const ReservationPage = () => {
     }
 
     const matchedRestaurant =
+      (selectedVenue && (selectedVenue.location || '').toLowerCase() === location.toLowerCase() ? selectedVenue : null) ||
       restaurants.find((r) => (r.location || '').toLowerCase() === location.toLowerCase()) ||
       restaurants[0] || { name: 'Royal Spice', location: 'New York' };
 
@@ -454,7 +457,6 @@ const ReservationPage = () => {
                 <div className="menu-card-info">
                   <div className="menu-card-header">
                     <h3>{item.name}</h3>
-                    <span className="menu-price">$$$</span>
                   </div>
                   <p className="menu-cuisine-tag">
                     <i className="fa-solid fa-location-dot"></i> {item.location}
@@ -464,6 +466,7 @@ const ReservationPage = () => {
                     type="button"
                     className="card-book-btn"
                     onClick={() => {
+                      setSelectedVenue(item);
                       setLocation(item.location || '');
                       setMeal('Dinner');
                       scrollToSection('home', 'Home');

@@ -92,7 +92,7 @@ const DashboardPage = () => {
   };
 
   const handleOpenBookingModal = (restaurant) => {
-    setSelectedRestaurant(restaurant || { name: 'Royal Spice', location: 'New York' });
+    setSelectedRestaurant(restaurant || null);
     setShowBookingModal(true);
   };
 
@@ -107,8 +107,8 @@ const DashboardPage = () => {
       userId: currentUser.id,
       userUsername: currentUser.username,
       userEmail: currentUser.email || '',
-      restaurantName: selectedRestaurant ? selectedRestaurant.name : 'Fork & Seat Restaurant',
-      location: selectedRestaurant ? selectedRestaurant.location : 'New York',
+      restaurantName: bookingDetails.restaurantName || (selectedRestaurant ? selectedRestaurant.name : 'Fork & Seat Restaurant'),
+      location: bookingDetails.location || (selectedRestaurant ? selectedRestaurant.location : 'New York'),
       meal: bookingDetails.meal,
       date: bookingDetails.date,
       time: bookingDetails.time,
@@ -118,7 +118,7 @@ const DashboardPage = () => {
 
     try {
       const data = await createReservationApi(payload);
-      alert(`Reservation confirmed for ${payload.restaurantName} on ${payload.date} at ${payload.time}!`);
+      alert(`Reservation confirmed for ${payload.restaurantName} (${payload.location}) on ${payload.date} at ${payload.time}!`);
       setShowBookingModal(false);
       setReservations((prev) => [data.reservation, ...prev]);
       setActiveMenu('reservation');
@@ -364,6 +364,7 @@ const DashboardPage = () => {
       {showBookingModal && (
         <BookingModal
           selectedRestaurant={selectedRestaurant}
+          restaurants={restaurants}
           onClose={() => setShowBookingModal(false)}
           onConfirm={handleConfirmBooking}
         />

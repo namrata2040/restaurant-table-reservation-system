@@ -82,7 +82,7 @@ restaurant-table-reservation-system/
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/Abinanda123/restaurant-table-reservation-system.git
+git clone https://github.com/namrata2040/restaurant-table-reservation-system.git
 cd restaurant-table-reservation-system
 
 # Install backend and frontend dependencies
